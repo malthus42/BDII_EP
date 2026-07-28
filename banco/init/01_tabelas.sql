@@ -1,4 +1,3 @@
-
 CREATE TABLE empresa (
     nome_emp VARCHAR(100) NOT NULL,
     endereco VARCHAR(200) NOT NULL,
@@ -19,7 +18,10 @@ CREATE TABLE telefone_empresa (
         FOREIGN KEY (nome_emp)
         REFERENCES empresa (nome_emp)
         ON UPDATE CASCADE
-        ON DELETE CASCADE
+        ON DELETE CASCADE,
+
+    CONSTRAINT ck_telefone_empresa
+        CHECK (telefone ~ '^[0-9()+ -]{8,20}$')
 );
 
 
@@ -37,8 +39,16 @@ CREATE TABLE funcionario (
     CONSTRAINT ck_funcionario_cpf
         CHECK (cpf ~ '^[0-9]{11}$'),
 
+    CONSTRAINT ck_funcionario_tipo
+    CHECK (
+        tipo IN ('MOTORISTA','OPERADOR','ADMINISTRATIVO')
+    ),
+
     CONSTRAINT ck_funcionario_salario
-        CHECK (salario_tot >= 0)
+    CHECK (salario_tot >= 0),
+
+    CONSTRAINT ck_funcionario_tel
+        CHECK (tel_contato ~ '^[0-9()+ -]{8,20}$')
 );
 
 
@@ -75,7 +85,7 @@ CREATE TABLE emprega (
         CHECK (pagamento >= 0),
 
     CONSTRAINT ck_emprega_horarios
-        CHECK (horario_ini <> horario_fim)
+        CHECK (horario_ini < horario_fim)
 );
 
 
@@ -101,7 +111,6 @@ CREATE TABLE cliente (
 );
 
 
-
 CREATE TABLE telefone_cliente (
     cod_cliente INTEGER NOT NULL,
     telefone    VARCHAR(20) NOT NULL,
@@ -113,7 +122,10 @@ CREATE TABLE telefone_cliente (
         FOREIGN KEY (cod_cliente)
         REFERENCES cliente (cod_cliente)
         ON UPDATE CASCADE
-        ON DELETE CASCADE
+        ON DELETE CASCADE,
+
+    CONSTRAINT ck_telefone_cliente
+        CHECK (telefone ~ '^[0-9()+ -]{8,20}$')
 );
 
 
